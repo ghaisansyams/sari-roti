@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  /* Warna diambil langsung dari file Figma */
+  --color-navy: #011689;
+  --color-navy-deep: #000e59;
+  --color-gold: #eeaf33;
+  --color-brown: #4f2e1e;
+  --color-cream: #fffbf2;
+  --color-red: #dc1f26;
+  --color-ink: #404040;
+  --color-ink-soft: #4a4a4a;
+  --color-line: #b3b3b3;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Marquee 10s linear infinite — persis nilai Smart Animate di prototype */
+  --animate-marquee-x: marquee-x 10s linear infinite;
+  --animate-marquee-y: marquee-y 10s linear infinite;
+
+  @keyframes marquee-x {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes marquee-y {
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(0, -50%, 0); }
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hormati preferensi pengguna yang mematikan animasi */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Busur pada strip produk hero.
+ * Di Figma strip-nya melengkung: tepi atas & bawah sama-sama turun di tengah,
+ * seperti pita yang dilengkungkan mengikuti lingkaran raksasa di atas layar.
+ * Diwujudkan sebagai mask cincin (annulus) — hanya area antara dua radius yang tampil.
+ */
+.arc-mask {
+  --arc-cy: -4685px; /* pusat lingkaran, jauh di atas strip */
+  --arc-r1: 4740px; /* radius dalam  -> tepi atas strip */
+  --arc-r2: 5090px; /* radius luar   -> tepi bawah strip (tebal pita 350px) */
+
+  -webkit-mask-image: radial-gradient(
+    circle at 50% var(--arc-cy),
+    transparent 0 var(--arc-r1),
+    #000 var(--arc-r1) var(--arc-r2),
+    transparent var(--arc-r2)
+  );
+  mask-image: radial-gradient(
+    circle at 50% var(--arc-cy),
+    transparent 0 var(--arc-r1),
+    #000 var(--arc-r1) var(--arc-r2),
+    transparent var(--arc-r2)
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Frame mobile Figma (440px): kartu 146x269 tapi pita yang tampil hanya ~150px,
+   dengan lengkung yang jauh lebih landai. */
+@media (max-width: 640px) {
+  .arc-mask {
+    --arc-cy: -1423px;
+    --arc-r1: 1440px;
+    --arc-r2: 1590px;
+  }
 }
